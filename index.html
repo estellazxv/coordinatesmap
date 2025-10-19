@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Coordinate Mapper 🌍</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./style.css">
+
+    <!-- Leaflet Draw -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+    <!-- Leaflet Measure -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-measure-path@0.0.9/leaflet-measure-path.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-measure-path@0.0.9/leaflet-measure-path.min.js"></script>
+
+</head>
+
+<body>
+    <div id="app">
+        <aside id="sidebar">
+            <h1>Coordinate Mapper 🌍</h1>
+            <p>Enter coordinates (one set of latitude, longitude per line) below to plot them on the map.</p>
+
+            <textarea id="coords" placeholder="Example:
+1.3521,103.8198
+51.5074,-0.1278
+40.7128,-74.0060"></textarea>
+
+            <button onclick="plotPoints()">Plot Points</button>
+        </aside>
+
+        <main id="map"></main>
+    </div>
+
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([20, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Plot coordinates from input
+        function plotPoints() {
+            const text = document.getElementById("coords").value.trim();
+            if (!text) {
+                alert("Please enter coordinates!");
+                return;
+            }
+
+            const lines = text.split("\n");
+            const markers = [];
+
+            lines.forEach(line => {
+                const parts = line.split(/[ ,]+/);
+                if (parts.length >= 2) {
+                    const lat = parseFloat(parts[0]);
+                    const lng = parseFloat(parts[1]);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        const marker = L.circleMarker([lat, lng], {
+                            radius: 7,
+                            color: "red",
+                            fillColor: "red",
+                            fillOpacity: 0.8
+                        }).addTo(map);
+                        marker.bindPopup(`(${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+                        markers.push(marker);
+                    }
+                }
+            });
+
+            if (markers.length > 0) {
+                const group = L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.2));
+            }
+        }
+        
+    </script>
+</body>
+
+
+</html>
